@@ -121,15 +121,25 @@ class KeyFramedValue {
         if (Number.isFinite(duration) && Number.isFinite(frames)) {
             console.warn("Both duration and frames specified. Defaulting to duration.");
         }
+        if (duration) frames = duration * fps;
+        if (frames) duration = frames / fps;
+        // Ensure keyframes are sorted
 
-        if (Number.isFinite(duration) && duration > 0) {
-            frames = Math.max(1, Math.round(duration * fps));
-        } else if (!(Number.isFinite(frames) && frames > 0)) {
-            frames = fps;
-        } else {
-            frames = Math.round(frames);
-        }
+        return this.processKeyframes();
+    }
 
+    processKeyframes() {
+        // This method can be used to process keyframes if needed, such as normalizing values or precomputing data.
+        this.keyframes.sort((a, b) => a.percentage - b.percentage);
+        // Precompute easing functions for each keyframe
+        this.keyframes.forEach((kf) => {
+            kf.easingFunction = typeof kf.easing == "function" ? kf.easing : Easing[kf.easing] || Easing.linear;
+        });
+        let index = 0;
+        let frame = 0;
+        // Build optimized segment list for fast evaluation
+        const kf = this.keyframes;
+        const frameStep = duration / (frames || 60);
         const frameArr = new Float32Array(frames);
         for (let frame = 0; frame < frames; frame++) {
             const progress = frames <= 1 ? 0 : frame / (frames - 1);
