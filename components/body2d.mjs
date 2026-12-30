@@ -2,6 +2,8 @@
  * 2D animation body component with simplified transformations.
  * Custom element for 2D animated bodies with position, rotation, and velocity.
  * @module Components/Animation/Body2D
+ * Example: animation/examples/playground-examples/body/
+
  */
 
 import Velocity from "../properties/Velocity.mjs";

@@ -2,6 +2,8 @@
  * Animation statistics display component.
  * Shows FPS, time, and memory usage for animation viewer.
  * @module Components/Animation/Stats
+ * Example: animation/examples/playground-examples/stage/
+
  */
 
 import Component from "../../ui/component.mjs";

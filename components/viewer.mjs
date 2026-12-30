@@ -2,6 +2,8 @@
  * Animation viewer component with timeline and camera controls.
  * Main container for animated scenes with stage, camera, and debug features.
  * @module Components/Animation/Viewer
+ * Example: animation/examples/playground-examples/viewer-stage/
+
  */
 
 import Component from "../../ui/component.mjs";

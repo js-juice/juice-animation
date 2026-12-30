@@ -1,3 +1,7 @@
+/**
+ * Animation component.
+ * Example: animation/examples/playground-examples/sprite-extended/
+ */
 import { compileStaticStyles, StyleSheet } from "../../core/Style/Styles.mjs";
 
 const DEFAULT_STYLE = `

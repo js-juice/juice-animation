@@ -2,6 +2,8 @@
  * Animation container component for grouping animated elements.
  * Custom element that acts as a container with 3D transform properties.
  * @module Components/Animation/Container
+ * Example: animation/examples/playground-examples/body/
+
  */
 
 import { type } from "../../core/Util/Core.mjs";

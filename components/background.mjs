@@ -1,3 +1,7 @@
+/**
+ * Animation component.
+ * Example: animation/examples/playground-examples/viewer-stage/
+ */
 import { type } from "../../core/Util/Core.mjs";
 import Component from "../../ui/component.mjs";
 import { Vector3D } from "../properties/Vector.mjs";

@@ -104,6 +104,8 @@
  * - `addEmitter(config)`, `removeEmitter()`, `getEmitter()`, `clearParticles()`, and `setParticleBehavior(config)` control emitter particles.
  * - `scatter(options)`, `jitter(amount, options)`, `captureSnapshot(name)`, `restoreSnapshot(name)`, `reset(options)`,
  *   `getBounds()`, `start()`, `stop()`, `particles`, and `setValue(name, value)` are also callable on the element.
+ * Example: animation/examples/playground-examples/particle-world/
+
  */
 
 import Component from "../../ui/component.mjs";

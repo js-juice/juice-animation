@@ -2,6 +2,8 @@
  * Timeline controls component for animation timelines.
  * Binds to viewer/stage/timeline references and exposes playback actions.
  * @module Components/Animation/TimelineControls
+ * Example: animation/examples/playground-examples/timeline/
+
  */
 
 import Component from "../../ui/component.mjs";

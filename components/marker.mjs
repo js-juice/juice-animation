@@ -2,6 +2,8 @@
  * Animation marker component for position tracking.
  * Simple marker element with x/y positioning.
  * @module Components/Animation/Marker
+ * Example: animation/examples/playground-examples/viewer-stage/
+
  */
 
 import Component from "../../ui/component.mjs";

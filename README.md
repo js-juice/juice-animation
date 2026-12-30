@@ -30,7 +30,7 @@ This package is the source of truth for timeline-driven animation orchestration.
 - `components/`: animation DOM components (`animation-component.mjs`, `background.mjs`, `body.mjs`, `body2d.mjs`, `camera.mjs`, `container.mjs`, `layer.mjs`, `loop.mjs`, `marker.mjs`, `particle-world.mjs`, `particles.mjs`, `sprite.mjs`, `stage.mjs`, `stats.mjs`, `viewer.mjs`)
 - `components/canvas/`: animation canvas helpers (`animation-canvas.mjs`, `asset.mjs`, `shapes.mjs`)
 - `utils.mjs`: animation math utilities and rendering helpers
-- `examples/`: standalone animation example pages
+- `examples/`: reusable example code for the docs (`examples/playground-examples/`, `rocket-sprite.mjs`, and sprite assets)
 
 ## Performance Notes
 

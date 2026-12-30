@@ -2,6 +2,8 @@
  * Animation layer component for layered rendering with camera support.
  * Custom element that provides a canvas or DOM-based rendering layer.
  * @module Components/Animation/Layer
+ * Example: animation/examples/playground-examples/viewer-stage/
+
  */
 
 import Component from "../../ui/component.mjs";

@@ -1,6 +1,8 @@
 /**
  * Animation stage component providing a container for animated elements with physics properties.
  * @module Components/Animation/Stage
+ * Example: animation/examples/playground-examples/stage/
+
  */
 import Component from "../../ui/component.mjs";
 import Timeline from "../timeline.mjs";

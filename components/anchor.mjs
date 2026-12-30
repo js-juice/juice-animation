@@ -1,3 +1,7 @@
+/**
+ * Animation component.
+ * Example: animation/examples/playground-examples/viewer-stage/
+ */
 import { Vector3D } from "../properties/Vector.mjs";
 import { parseAnchor, parseAnchorForContent, parsePosition } from "../anchor.mjs";
 

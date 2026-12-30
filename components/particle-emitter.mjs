@@ -1,3 +1,7 @@
+/**
+ * Animation component.
+ * Example: animation/examples/playground-examples/emitter/
+ */
 import AnimationComponent from "./animation-component.mjs";
 import ParticleEmitter from "../particles/emitter.mjs";
 

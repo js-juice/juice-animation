@@ -3,6 +3,8 @@
  *
  * Animation components write their DOM once, then update properties/styles
  * during the timeline.
+ * Example: animation/examples/playground-examples/body/
+
  */
 import { compileStaticStyles, StyleSheet } from "../../core/Style/Styles.mjs";
 import { parseDotPath } from "../../core/Util/DotNotation.mjs";

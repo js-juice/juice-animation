@@ -1,6 +1,8 @@
 /**
  * Sprite animation component for displaying and animating sprite sheets.
  * @module Components/Animation/Sprite
+ * Example: animation/examples/playground-examples/sprite-base/
+
  */
 import SpriteSheet from "../graphics/webgl/sprite-sheet.mjs";
 import AnimationBlock from "./animation-block.mjs";

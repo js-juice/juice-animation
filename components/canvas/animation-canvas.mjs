@@ -2,6 +2,8 @@
  * Animation canvas component for rendering animations.
  * Custom element providing canvas-based animation rendering.
  * @module Components/Animation/Canvas/AnimationCanvas
+ * Example: animation/examples/playground-examples/canvas/
+
  */
 
 import { type } from "../../../core/Util/Core.mjs";

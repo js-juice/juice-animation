@@ -2,6 +2,8 @@
  * Mini-map component for viewer + stage scenes.
  * Renders stage bounds, current viewport rectangle, and tracked object dots.
  * @module Components/Animation/Minimap
+ * Example: animation/examples/playground-examples/viewer-stage/
+
  */
 
 import Component from "../../ui/component.mjs";
