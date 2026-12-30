@@ -5,7 +5,7 @@
 
  */
 import Component from "../../ui/component.mjs";
-import Timeline from "../timeline.mjs";
+import Animation from "../animation.mjs";
 import { Position } from "../properties/Position.mjs";
 import AnimationComponentUtil from "./util.mjs";
 
@@ -199,7 +199,19 @@ class AnimationStage extends Component.HTMLElement {
      * @returns {*} Current timeline value.
      */
     get timeline() {
-        return this.animation.timeline;
+        return this._ensureAnimation().timeline;
+    }
+
+    /**
+     * Creates the stage animation timeline when no viewer provides one yet.
+     * @returns {Animation} The active animation instance.
+     */
+    _ensureAnimation() {
+        if (!this.animation) {
+            this.animation = new Animation({ root: this, fps: this.fps || 60 });
+            this._localAnimation = this.animation;
+        }
+        return this.animation;
     }
 
     /**
@@ -266,7 +278,7 @@ class AnimationStage extends Component.HTMLElement {
     onPropertyChanged(property, prevous, value) {
         switch (property) {
             case "fps":
-                this.animation.timeline.fps = value;
+                this._ensureAnimation().timeline.fps = value;
                 break;
             case "width":
                 this._setDimensionVar("width", value);
@@ -585,7 +597,7 @@ class AnimationStage extends Component.HTMLElement {
         if (this.viewer?.onAssetAdded) {
             this.viewer.onAssetAdded(child);
         } else {
-            this.animation.tree.addAsset(child, this);
+            this._ensureAnimation().tree.addAsset(child, this);
         }
     }
 
@@ -606,7 +618,7 @@ class AnimationStage extends Component.HTMLElement {
         }
         if (animator.animate !== true) animator.animate = true;
 
-        this.animation.timeline.addAnimator(animator);
+        this._ensureAnimation().timeline.addAnimator(animator);
     }
 
     /**
@@ -614,6 +626,7 @@ class AnimationStage extends Component.HTMLElement {
      * @returns {*} Result of onFirstConnect.
      */
     onFirstConnect() {
+        this._ensureAnimation();
         AnimationComponentUtil.initialize(this);
         this._setDimensionVar("width", this.width);
         this._setDimensionVar("height", this.height);
@@ -647,6 +660,12 @@ class AnimationStage extends Component.HTMLElement {
             this.viewer.removeEventListener("resize", this._viewerResizeHandler);
         }
         this.viewer = viewer;
+        if (this._localAnimation && this._localAnimation !== viewer.animation) {
+            this._localAnimation.timeline.pause();
+        }
+        if (viewer.animation) {
+            this.animation = viewer.animation;
+        }
         if (!this._viewerResizeHandler) {
             this._viewerResizeHandler = () => {
                 this._refreshPlacement();
@@ -1018,6 +1037,30 @@ class AnimationStage extends Component.HTMLElement {
             return this.namedLayers[indexOrName];
         }
         return this.layers[indexOrName];
+    }
+
+    /**
+     * Finds the nearest animation-viewer host above this stage.
+     * @returns {*} The animation-viewer element, or null when none exists.
+     */
+    _findViewerHost() {
+        let node = this;
+        while (node) {
+            if (node?.tagName?.toLowerCase?.() === "animation-viewer") {
+                return node;
+            }
+            if (node.parentNode) {
+                node = node.parentNode;
+                continue;
+            }
+            const root = typeof node.getRootNode === "function" ? node.getRootNode() : null;
+            if (root?.host) {
+                node = root.host;
+                continue;
+            }
+            return null;
+        }
+        return null;
     }
 }
 
