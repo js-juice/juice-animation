@@ -9,6 +9,7 @@ import Animation from "../animation.mjs";
 import { Position } from "../properties/Position.mjs";
 import AnimationComponentUtil from "./util.mjs";
 
+import "./anchor.mjs";
 import "./stats.mjs";
 
 /**
@@ -64,8 +65,8 @@ class AnimationStage extends Component.HTMLElement {
                     display: "block",
                     top: 0,
                     left: 0,
-                    width: "var( --viewer-width, --stage-width, 100% )",
-                    height: "var( --viewer-height, --stage-height, 100% )",
+                    width: "var(--viewer-width, var(--stage-width, 100%))",
+                    height: "var(--viewer-height, var(--stage-height, 100%))",
                     zIndex: 0
                 },
                 ":host(.viewer-connected)": {
@@ -73,8 +74,8 @@ class AnimationStage extends Component.HTMLElement {
                 },
                 "#html": {
                     position: "absolute",
-                    width: "var(--viewer-width, --stage-width, 100%)",
-                    height: "var(--viewer-height, --stage-height, 100%)"
+                    width: "var(--viewer-width, var(--stage-width, 100%))",
+                    height: "var(--viewer-height, var(--stage-height, 100%))"
                 },
                 "#world": {
                     position: "absolute",
@@ -131,8 +132,10 @@ class AnimationStage extends Component.HTMLElement {
                 "slot:not([name])": {
                     position: "absolute",
                     display: "block",
-                    left: "var(--anchor-x, 0%)",
-                    top: "var(--anchor-y, 0%)"
+                    left: 0,
+                    top: 0,
+                    width: "100%",
+                    height: "100%"
                 },
                 "animation-anchor": {
                     zIndex: 1,
@@ -630,6 +633,9 @@ class AnimationStage extends Component.HTMLElement {
         AnimationComponentUtil.initialize(this);
         this._setDimensionVar("width", this.width);
         this._setDimensionVar("height", this.height);
+        if (this.hasAttribute("background") && this.ref("html")) {
+            this.ref("html").style.background = this.getAttribute("background");
+        }
 
         if (this.hasAttribute("parallax")) {
             this.parallax = true;
@@ -647,6 +653,15 @@ class AnimationStage extends Component.HTMLElement {
             this.stats = document.createElement("animation-stats");
             this.stats.inline = true;
             this.ref("html").appendChild(this.stats);
+        }
+        if (typeof ResizeObserver === "function" && !this._resizeObserver) {
+            this._resizeObserver = new ResizeObserver(() => {
+                for (const axis of ["width", "height"]) {
+                    const attr = this.getAttribute(axis);
+                    if (!attr || attr.trim().endsWith("%")) this._setDimensionVar(axis, this[axis]);
+                }
+            });
+            this._resizeObserver.observe(this);
         }
     }
 
@@ -710,6 +725,10 @@ class AnimationStage extends Component.HTMLElement {
         if (this.viewer && this._viewerResizeHandler) {
             this.viewer.removeEventListener("resize", this._viewerResizeHandler);
         }
+        if (this._resizeObserver) {
+            this._resizeObserver.disconnect();
+            this._resizeObserver = null;
+        }
         this.viewer = null;
     }
 
@@ -735,13 +754,32 @@ class AnimationStage extends Component.HTMLElement {
             }
         }
 
+        // Percentage sizes on a standalone stage describe its own host box. Resolve
+        // them to pixels so the internal anchor/world can size itself (100% of a
+        // zero-sized anchor host would otherwise collapse the stage content).
+        if (typeof cssValue === "string" && cssValue.endsWith("%") && !this.viewer) {
+            const percentage = Number.parseFloat(cssValue);
+            if (Number.isFinite(percentage)) {
+                const rect = this.getBoundingClientRect?.();
+                const parentRect = this.parentElement?.getBoundingClientRect?.();
+                const base = Number(axis === "width" ? rect?.width || parentRect?.width : rect?.height || parentRect?.height) || 0;
+                if (base > 0) {
+                    cssValue = `${(percentage / 100) * base}px`;
+                }
+            }
+        }
+
+        const html = this.ref("html");
         this.writeStyleVars(
             {
                 [`--stage-${axis}`]: cssValue || "0px",
                 [`--${axis}`]: cssValue || "0px"
             },
-            this.ref("html")
+            html
         );
+        if (html && this.hasAttribute("background")) {
+            html.style.background = this.getAttribute("background");
+        }
         this._refreshPlacement();
     }
 

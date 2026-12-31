@@ -227,7 +227,10 @@ class AnimationTimelineControls extends Component.HTMLElement {
     _startWatcher() {
         if (this._watchTO) return;
         this._watchTO = setInterval(() => {
-            if (!this._timeline) this._bindTimeline();
+            const resolved = this._resolveTimeline();
+            if (!this._timeline || (resolved && resolved !== this._timeline)) {
+                this._bindTimeline(true);
+            }
             this._syncSpeedUI();
             this._renderStatus();
         }, this._watchMS);

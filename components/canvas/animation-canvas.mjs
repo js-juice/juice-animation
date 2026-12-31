@@ -64,6 +64,14 @@ class AnimationCanvas extends Component.HTMLElement {
         return `<canvas id="native" part="canvas" width="${this.width}" height="${this.height}" ></canvas>`;
     }
 
+    /**
+     * Initializes the routed width/height values before config properties attach.
+     */
+    beforeCreate() {
+        this.w = new AnimationValue(0, { min: 0 });
+        this.h = new AnimationValue(0, { min: 0 });
+    }
+
     assets = [];
     filters = [];
     mode = "normal";
@@ -105,3 +113,9 @@ class AnimationCanvas extends Component.HTMLElement {
         });
     }
 }
+
+if (!customElements.get(AnimationCanvas.tag)) {
+    customElements.define(AnimationCanvas.tag, AnimationCanvas);
+}
+
+export default AnimationCanvas;

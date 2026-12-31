@@ -468,24 +468,28 @@ class Timeline {
      * @returns {*} Result of addAnimator.
      */
     addAnimator(animator) {
-        console.log("Adding animator to timeline", { animator });
+        if (!animator) return;
         animator._timeline = this;
-        const updateFn =
-            typeof animator.update === "function" ? animator.update.bind(animator.scope || animator) : null;
-        const renderFn =
-            typeof animator.render === "function" ? animator.render.bind(animator.scope || animator) : null;
         const scope = animator.scope || animator;
+        const animation = animator.animation && typeof animator.animation === "object" ? animator.animation : null;
+        const updateSource =
+            typeof animator.update === "function"
+                ? { fn: animator.update, scope }
+                : animation && typeof animation.update === "function"
+                  ? { fn: animation.update, scope: animation }
+                  : null;
+        const renderSource =
+            typeof animator.render === "function"
+                ? { fn: animator.render, scope }
+                : animation && typeof animation.render === "function"
+                  ? { fn: animation.render, scope: animation }
+                  : null;
 
-        if (animator.animation) {
-            animator = animator.animation;
+        if (updateSource) {
+            this.animators.updaters.push(updateSource.fn.bind(updateSource.scope));
         }
-        if (typeof animator.update === "function") {
-            console.log(animator.update);
-            this.animators.updaters.push(updateFn);
-        }
-        if (typeof animator.render === "function") {
-            console.log(animator.render);
-            this.animators.renderers.push(renderFn);
+        if (renderSource) {
+            this.animators.renderers.push(renderSource.fn.bind(renderSource.scope));
         }
         this._syncActivity();
     }

@@ -69,8 +69,8 @@ export class AnimationViewer extends Component.HTMLElement {
                 slot: {
                     display: "block",
                     position: "absolute",
-                    width: "0px",
-                    height: "0px",
+                    width: "100%",
+                    height: "100%",
                     left: 0,
                     top: 0
                 },
@@ -295,9 +295,38 @@ export class AnimationViewer extends Component.HTMLElement {
      * @returns {*} Result of onResize.
      */
     onResize(w, h) {
-        this.width = w;
-        this.height = h;
-        this.dispatchEvent(new CustomEvent("resize", { detail: { width: w, height: h } }));
+        this._syncViewport(w, h);
+        this.dispatchEvent(new CustomEvent("resize", { detail: { width: this.width, height: this.height } }));
+    }
+
+    /**
+     * Keeps JS dimensions, CSS variables, and stage bounds in sync with layout.
+     * @param {number} [widthOverride] - Known layout width.
+     * @param {number} [heightOverride] - Known layout height.
+     * @returns {{width:number,height:number}} Applied viewport size.
+     */
+    _syncViewport(widthOverride = 0, heightOverride = 0) {
+        const rect = this.getBoundingClientRect();
+        const width = Math.max(0, Math.round(Number(widthOverride) || rect.width || 0));
+        const height = Math.max(0, Math.round(Number(heightOverride) || rect.height || 0));
+        if (width > 0) this.width = width;
+        if (height > 0) this.height = height;
+        const html = this.ref?.("html");
+        if (html) {
+            html.style.setProperty("--viewer-width", `${width}px`);
+            html.style.setProperty("--viewer-height", `${height}px`);
+        }
+        if (this.stage) {
+            const stageWidth = Number(this.stage.width) || width;
+            const stageHeight = Number(this.stage.height) || height;
+            this.max = {
+                x: Math.max(0, stageWidth - width),
+                y: Math.max(0, stageHeight - height)
+            };
+            this.min = { x: 0, y: 0 };
+            this.stage._refreshPlacement?.();
+        }
+        return { width, height };
     }
 
     changes = {};
@@ -310,10 +339,7 @@ export class AnimationViewer extends Component.HTMLElement {
     onStageConnect(stage) {
         this.stage = stage;
 
-        const viewrect = this.getBoundingClientRect();
-
-        this.ref("html").style.setProperty("--viewer-width", `${viewrect.width}px`);
-        this.ref("html").style.setProperty("--viewer-height", `${viewrect.height}px`);
+        const viewport = this._syncViewport();
 
         const stageRect = stage.ref?.("html")?.getBoundingClientRect?.() || stage.getBoundingClientRect();
         const widthAttr = stage.getAttribute?.("width") || "";
@@ -322,8 +348,8 @@ export class AnimationViewer extends Component.HTMLElement {
         const stageHeight = heightAttr.includes("%") ? stageRect.height : Number(stage.height) || stageRect.height;
 
         this.max = {
-            x: stageWidth - this.width,
-            y: stageHeight - this.height
+            x: Math.max(0, stageWidth - viewport.width),
+            y: Math.max(0, stageHeight - viewport.height)
         };
         this.min = {
             x: 0,
@@ -334,6 +360,8 @@ export class AnimationViewer extends Component.HTMLElement {
 
         // Add stage to timeline so its update/render methods are called
         this.onAssetAdded(stage);
+        const syncLater = globalThis.requestAnimationFrame || ((fn) => setTimeout(fn, 0));
+        syncLater(() => this._syncViewport());
         this.dispatchEvent(new CustomEvent("stageconnect", { detail: { stage } }));
     }
 
@@ -556,6 +584,18 @@ export class AnimationViewer extends Component.HTMLElement {
         this.height = height;
 
         this.animation.setRootElement(this);
+        const syncLater = globalThis.requestAnimationFrame || ((fn) => setTimeout(fn, 0));
+        syncLater(() => this._syncViewport());
+        if (typeof ResizeObserver === "function") {
+            this._viewportResizeObserver?.disconnect();
+            this._viewportResizeObserver = new ResizeObserver((entries) => {
+                const box = entries[0]?.contentRect;
+                if (box && box.width > 0 && box.height > 0) {
+                    this._syncViewport(box.width, box.height);
+                }
+            });
+            this._viewportResizeObserver.observe(this);
+        }
 
         if (this.hasAttribute("origin")) {
             const { x: originX, y: originY } = parsePosition(this.getAttribute("origin"));
@@ -595,6 +635,10 @@ export class AnimationViewer extends Component.HTMLElement {
      * @returns {*} Result of onDisconnect.
      */
     onDisconnect() {
+        if (this._viewportResizeObserver) {
+            this._viewportResizeObserver.disconnect();
+            this._viewportResizeObserver = null;
+        }
         if (this.stage && this.stage.onViewerDisconnect) {
             this.stage.onViewerDisconnect(this);
         }

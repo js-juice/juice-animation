@@ -20,7 +20,17 @@ import Particle from "./particle.mjs";
 class ParticleEmitter {
     constructor(
         container,
-        {
+        options = {}
+    ) {
+        if (
+            arguments.length === 1 &&
+            container &&
+            typeof container === "object" &&
+            typeof container.nodeType !== "number"
+        ) {
+            options = container;
+        }
+        const {
             x,
             y,
             particlesPerSecond = 10,
@@ -33,8 +43,7 @@ class ParticleEmitter {
             forces = [],
             useDOM = false,
             generator = null
-        }
-    ) {
+        } = options;
         this.x = x;
         this.y = y;
         this.particlesPerSecond = pps || particlesPerSecond;

@@ -159,5 +159,10 @@ class Background extends Component.HTMLElement {
         this.setAttribute(this.placement, "");
     }
 }
+
+if (!customElements.get(Background.tag)) {
+    customElements.define(Background.tag, Background);
+}
+
 export default Background;
 export { Background };

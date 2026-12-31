@@ -3361,6 +3361,7 @@ class WebGLParticleSystem {
         const { gl } = this;
         if (!this.running || !this.feedback) return;
 
+        gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
         this.time.current = time / 1000;
         if (!this.time.last) {
             this.time.last = this.time.current;

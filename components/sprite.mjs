@@ -224,7 +224,7 @@ export class AnimationSprite extends AnimationBlock {
 
     queued = null;
     time = 0;
-    last = {};
+    last = { time: 0, frame: 0 };
     dirty = false;
     paused = true;
 
@@ -235,11 +235,12 @@ export class AnimationSprite extends AnimationBlock {
      */
     update(data) {
         if (this.paused) return;
-        this.time += data.delta;
+        const delta = Number(data?.delta) || 0;
+        this.time += delta;
 
         if (this.auto) {
             //Loop Aniumation
-            if (this.time - this.last.time > this.tempo) {
+            if (this.time - (Number(this.last.time) || 0) > this.tempo) {
                 //Step Forward
                 this.next();
             }

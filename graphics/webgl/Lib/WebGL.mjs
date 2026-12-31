@@ -48,6 +48,7 @@ class WebGL extends EventEmitter {
         if (parent instanceof HTMLCanvasElement) {
             this.canvas = parent;
             parent = this.canvas.parentNode;
+            this._preserveCanvasSize = width == null && height == null;
         }
 
         this.parent = parent;
@@ -191,8 +192,10 @@ class WebGL extends EventEmitter {
         if (!this.canvas) {
             this.canvas = document.createElement("canvas");
         }
-        this.canvas.width = this.width || this.parent.offsetWidth;
-        this.canvas.height = this.height || this.parent.offsetHeight;
+        if (!this._preserveCanvasSize) {
+            this.canvas.width = this.width || this.parent?.offsetWidth || this.canvas.width;
+            this.canvas.height = this.height || this.parent?.offsetHeight || this.canvas.height;
+        }
         if (this.canvas.parentNode !== this.parent) {
             this.parent.appendChild(this.canvas);
         }
