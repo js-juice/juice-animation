@@ -45,12 +45,4 @@ if (!stage || !probe) {
 
     stage.addEventListener("ready", bindStage, { once: true });
     if (stage.ready) bindStage();
-
-    stage.exampleState = state;
-    stage.exampleScene = {
-        sampleAt: sampleProbeAt,
-        render() {
-            probeAnimator.render();
-        }
-    };
 }

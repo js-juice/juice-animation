@@ -36,11 +36,6 @@ if (!stage || !easingList) {
         }
     };
 
-    stage.exampleState = {
-        get phase() {
-            return phase / DURATION_SECONDS;
-        }
-    };
 
     function bind() {
         stage.addAnimator(easingAnimator);
